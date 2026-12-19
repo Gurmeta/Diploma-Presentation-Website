@@ -297,24 +297,6 @@ body {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.aero-silk {
-  background:
-    radial-gradient(120% 70% at 85% 105%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 55%),
-    radial-gradient(90% 55% at 10% 95%, rgba(130, 180, 225, 0.30) 0%, rgba(130, 180, 225, 0) 60%),
-    linear-gradient(158deg, transparent 46%, rgba(255, 255, 255, 0.55) 56%, transparent 66%),
-    linear-gradient(172deg, transparent 58%, rgba(160, 198, 232, 0.28) 70%, transparent 82%),
-    linear-gradient(145deg, #d8e7f4 0%, #eef5fb 55%, #dbe9f6 100%);
-}
-
-:root[data-theme="dark"] .aero-silk {
-  background:
-    radial-gradient(120% 70% at 85% 105%, rgba(70, 120, 175, 0.38) 0%, rgba(70, 120, 175, 0) 55%),
-    radial-gradient(90% 55% at 10% 95%, rgba(40, 90, 140, 0.30) 0%, rgba(40, 90, 140, 0) 60%),
-    linear-gradient(158deg, transparent 46%, rgba(120, 175, 230, 0.10) 56%, transparent 66%),
-    linear-gradient(172deg, transparent 58%, rgba(120, 175, 230, 0.08) 70%, transparent 82%),
-    linear-gradient(145deg, #0a1523 0%, #11243a 55%, #0b1828 100%);
-}
-
 /* Gentle compositor-only ambient sunlight breathing */
 @keyframes aero-flare-breathe {
   0%, 100% {
