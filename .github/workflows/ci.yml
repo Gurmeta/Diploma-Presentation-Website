@@ -26,3 +26,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Assets point to the GitHub Pages path
+        run: grep -q "src=\"/${GITHUB_REPOSITORY#*/}/assets/" dist/index.html
