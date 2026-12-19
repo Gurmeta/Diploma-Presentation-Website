@@ -175,7 +175,7 @@ export function getMatrixHtml(t: Dict, ip: string): string {
             <h2>${site.automationHeading}</h2>
             <p>${site.automationText}</p>
             <ul class="port-list">
-                ${site.automationItems.map((item) => `<li>✅ ${item.replace("&", "&amp;")}</li>`).join("")}
+                ${site.automationItems.map((item) => `<li>✅ ${item.replaceAll("&", "&amp;")}</li>`).join("")}
             </ul>
         </div>
         
