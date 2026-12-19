@@ -28,15 +28,22 @@ Slide 5 is the centrepiece. The terminal is a simulation that runs in your brows
 
 1. Open slide 5 (**Demo**), or go straight to [`#5`](https://gurmeta.github.io/Diploma-Presentation-Website/#5).
 2. Pick a scenario under *Scenarios to try* (see the table below).
-3. Press `terraform init`, then `terraform plan`, then `terraform apply -auto-approve`. Resources appear in the monitor one by one.
-4. When the apply succeeds, the simulated browser shows the deployed site. Open the architecture diagram for the full topology.
-5. Run `terraform destroy -auto-approve` to tear everything down, or *Clear* to reset the terminal.
+3. Press `terraform init`, then `terraform plan`, then `terraform apply -auto-approve`. Resources light up in the architecture diagram; select one to read what it does and see example HCL.
+4. When the apply succeeds, open the *Website* tab to see the deployed site.
+5. Under *Break something by hand*, make a change outside Terraform and run `plan` to see what it detects.
+6. Run `terraform destroy -auto-approve` to tear everything down, or *Clear* to reset the terminal.
 
 | Scenario | What happens |
 | --- | --- |
 | Azure Policy error (blocked region) | `apply` fails because the region is not allowed by policy |
 | Zero core quota (`OperationNotAllowed`) | `apply` fails because the subscription has no vCPU quota |
 | Successful deployment (Poland Central) | All resources are created and the site goes live |
+
+| Manual change | What `plan` reports |
+| --- | --- |
+| NSG rule for port 80 deleted | 1 to change: the rule is restored in place |
+| VM deleted in the portal | The VM is created again and the web provisioning is replaced |
+| Nginx stopped over SSH | No changes: Terraform does not see inside the VM, so `apply -replace` is needed |
 
 The two failing scenarios reproduce real errors from the thesis (slide 4). You can also edit `location` and `size` yourself.
 
@@ -48,7 +55,7 @@ The two failing scenarios reproduce real errors from the thesis (slide 4). You c
 | 2 · Objective | Main goal and four sub-goals |
 | 3 · Tasks | The six technical tasks of the thesis |
 | 4 · Contribution | Real Azure errors met during deployment and how each was fixed |
-| 5 · Demo | Terraform terminal simulator, resource monitor, simulated browser, architecture diagram |
+| 5 · Demo | Terraform terminal simulator, interactive architecture diagram, drift demo, simulated browser |
 | 6 · Conclusion | Engineering benefits of IaC and a technical summary |
 | 7 · Thanks | Closing slide |
 | 8 · Extra | Method comparison, Azure cost simulator (BGN/EUR), latency from Bulgaria to EU regions |
@@ -73,7 +80,7 @@ The two failing scenarios reproduce real errors from the thesis (slide 4). You c
 ## Tech stack
 
 React 19 · TypeScript (strict) · Vite 6 · Tailwind CSS 4 · Motion · Lucide icons  
-Fonts: Geologica and IBM Plex Mono (Google Fonts)
+Fonts: Geologica and IBM Plex Mono, bundled with the site; technology logos from [Devicon](https://devicon.dev) (MIT)
 
 ## Run locally
 
@@ -90,6 +97,7 @@ npm run dev        # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run lint` | Type check (`tsc --noEmit`) |
+| `npm test` | Tests of the simulator (needs Node.js 22.18 or newer) |
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
@@ -100,13 +108,16 @@ src/
 ├── App.tsx                     # Shell: sidebar, navigation, keyboard and swipe
 ├── slides/                     # One component per slide, plus the slide order
 ├── components/
-│   ├── InteractiveShowcase.tsx # Terraform terminal, resource monitor, simulated browser
+│   ├── InteractiveShowcase.tsx # Demo slide: scenarios, drift demo, terminal
+│   ├── ArchitectureDiagram.tsx # Clickable SVG diagram of the nine resources
 │   ├── InteractiveCharts.tsx   # Comparison, cost calculator, latency
 │   ├── PlanPanel.tsx           # Animated resource list on the title slide
 │   ├── LanguageSwitch.tsx
 │   ├── ThemeToggle.tsx
 │   ├── SlideHeader.tsx
 │   └── VutpLogo.tsx
+├── data/resources.ts           # Resource names and example HCL
+├── sim/terraform.ts            # Simulator logic and its tests
 ├── i18n/
 │   ├── bg.ts                   # Bulgarian copy (defines the dictionary shape)
 │   ├── en.ts                   # English copy
@@ -114,7 +125,6 @@ src/
 ├── theme/ThemeProvider.tsx     # Light/dark state, persistence, data-theme on <html>
 ├── utils/matrixHtml.ts         # HTML of the demo site shown in the simulated browser
 └── index.css                   # Design tokens (light and dark) and base styles
-public/architecture-diagram.png # Architecture diagram
 ```
 
 ### Changing text or adding a language
@@ -132,7 +142,7 @@ If the repository is renamed, update `base` in [`vite.config.ts`](vite.config.ts
 
 ## На български
 
-Интерактивна презентация за защита на дипломна работа на тема **„Автоматизирано създаване на уебсайт чрез Azure и практиката IaC“**. Съдържа симулатор на Terraform терминал, калкулатор на разходите за Azure, сравнителни графики и архитектурна диаграма.
+Интерактивна презентация за защита на дипломна работа на тема **„Автоматизирано създаване на уебсайт чрез Azure и практиката IaC“**. Съдържа симулатор на Terraform терминал, калкулатор на разходите за Azure, сравнителни графики и интерактивна архитектурна диаграма.
 
 **Резултат:** дипломната работа и защитата са оценени с **Отличен 6 (GPA 4.0)**.
 
@@ -142,9 +152,10 @@ If the repository is renamed, update `base` in [`vite.config.ts`](vite.config.ts
 
 1. Отворете слайд 5 (**Демо**) или директно [`#5`](https://gurmeta.github.io/Diploma-Presentation-Website/?lang=bg#5).
 2. Изберете сценарий от „Сценарии за изпробване“: грешка от Azure Policy, нулева квота или успешно внедряване.
-3. Натиснете `terraform init`, после `terraform plan`, после `terraform apply -auto-approve`.
-4. След успешния `apply` симулираният браузър показва готовия сайт; архитектурната диаграма се отваря от бутона до него.
-5. `terraform destroy -auto-approve` изтрива всичко, а „Изчисти“ нулира терминала.
+3. Натиснете `terraform init`, после `terraform plan`, после `terraform apply -auto-approve`. Ресурсите светват в диаграмата; изберете ресурс, за да видите какво прави.
+4. След успешния `apply` отворете „Сайтът“.
+5. От „Счупете нещо ръчно“ направете промяна извън Terraform и вижте какво засича `plan`.
+6. `terraform destroy -auto-approve` изтрива всичко, а „Изчисти“ нулира терминала.
 
 ### Накратко
 

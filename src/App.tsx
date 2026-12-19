@@ -175,6 +175,8 @@ export default function App() {
         setMenuOpen(false);
         return;
       }
+      // The slide must not change behind the open menu
+      if (menuOpen) return;
 
       switch (e.key) {
         case 'ArrowRight':
@@ -219,7 +221,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleNext, handlePrev, goTo, toggleFullscreen]);
+  }, [handleNext, handlePrev, goTo, toggleFullscreen, menuOpen]);
 
   // Lock page scroll while the mobile menu is open
   useEffect(() => {
@@ -231,7 +233,11 @@ export default function App() {
 
   // Horizontal swipe on touch devices (ignored on interactive elements)
   const onTouchStart = (e: TouchEvent) => {
-    if (isInteractiveTarget(e.target) || e.touches.length !== 1) {
+    if (
+      isInteractiveTarget(e.target) ||
+      (e.target instanceof Element && e.target.closest('[data-no-swipe]')) ||
+      e.touches.length !== 1
+    ) {
       touchStartRef.current = null;
       return;
     }

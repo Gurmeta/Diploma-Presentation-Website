@@ -1,42 +1,15 @@
-import { useState } from 'react';
-import { Cloud, Code2, Layers, Server, type LucideIcon } from 'lucide-react';
+import azure from '../assets/tech/azure.svg';
+import css3 from '../assets/tech/css3.svg';
+import html5 from '../assets/tech/html5.svg';
+import javascript from '../assets/tech/javascript.svg';
+import nginx from '../assets/tech/nginx.svg';
+import terraform from '../assets/tech/terraform.svg';
 
-const ICON_BASE = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons';
+const LOGOS = { azure, css3, html5, javascript, nginx, terraform };
 
-type FallbackKey = 'terraform' | 'azure' | 'nginx' | 'web';
+export type TechName = keyof typeof LOGOS;
 
-const FALLBACK_ICONS: Record<FallbackKey, LucideIcon> = {
-  terraform: Layers,
-  azure: Cloud,
-  nginx: Server,
-  web: Code2,
-};
-
-interface TechLogoProps {
-  path: string;
-  fallback: FallbackKey;
-  size?: number;
-}
-
-/** Displays a technology brand logo with a clean lucide-react fallback if unreachable. */
-export default function TechLogo({ path, fallback, size = 18 }: TechLogoProps) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    const FallbackIcon = FALLBACK_ICONS[fallback];
-    return <FallbackIcon size={size} className="text-azure shrink-0" aria-hidden="true" />;
-  }
-
-  return (
-    <img
-      src={`${ICON_BASE}/${path}`}
-      alt=""
-      width={size}
-      height={size}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className="object-contain shrink-0"
-      style={{ width: size, height: size }}
-    />
-  );
+/** Technology logos from Devicon (MIT), bundled so they also show offline. */
+export default function TechLogo({ name, size = 18 }: { name: TechName; size?: number }) {
+  return <img src={LOGOS[name]} alt="" className="object-contain shrink-0" style={{ width: size, height: size }} />;
 }

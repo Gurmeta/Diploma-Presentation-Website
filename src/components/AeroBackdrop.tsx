@@ -1,13 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { useTheme } from '../theme/ThemeProvider';
-import bgLight from '../assets/images/vaio_edelweiss_light_1797718400683.jpg';
-import bgDark from '../assets/images/vaio_edelweiss_dark_1797718401170.jpg';
+import Edelweiss from './Edelweiss';
 
 /**
- * Full-viewport atmospheric backdrop featuring the soft-focus Bulgarian alpine
- * edelweiss blended into translucent glacial silk waves, paired with a gentle
- * corner sunlight flare.
+ * Full-viewport backdrop drawn entirely in CSS and SVG: soft silk waves, a corner
+ * sunlight flare and a faint edelweiss.
  *
  * Uses strictly compositor-only properties (opacity + translate3d) and disables
  * pointer drift on coarse-pointer / reduced-motion devices so older computers
@@ -55,35 +53,9 @@ export default function AeroBackdrop() {
 
   return (
     <div aria-hidden="true" className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none">
-      {/* Light mode edelweiss silk wallpaper */}
-      <img
-        src={bgLight}
-        alt=""
-        className={`absolute inset-0 w-full h-full object-cover object-right-bottom transition-opacity duration-500 ease-out ${
-          isDark ? 'opacity-0' : 'opacity-100'
-        }`}
-        decoding="async"
-      />
-
-      {/* Dark mode nocturnal edelweiss silk wallpaper */}
-      <img
-        src={bgDark}
-        alt=""
-        className={`absolute inset-0 w-full h-full object-cover object-right-bottom transition-opacity duration-500 ease-out ${
-          isDark ? 'opacity-100' : 'opacity-0'
-        }`}
-        decoding="async"
-      />
-
-      {/* Soft legibility veil so text keeps high WCAG AA contrast across every slide */}
-      <div
-        className="absolute inset-0 transition-colors duration-500"
-        style={{
-          background: isDark
-            ? 'linear-gradient(125deg, rgba(11, 23, 38, 0.52) 0%, rgba(14, 30, 50, 0.34) 55%, rgba(11, 23, 38, 0.16) 100%)'
-            : 'linear-gradient(125deg, rgba(232, 241, 249, 0.42) 0%, rgba(226, 237, 247, 0.24) 55%, rgba(255, 255, 255, 0.08) 100%)',
-        }}
-      />
+      {/* Silk waves, themed through CSS variables */}
+      <div className="absolute inset-0 aero-silk" />
+      <Edelweiss className="absolute right-[-4vmin] bottom-[2vmin] w-[38vmin] h-[38vmin] opacity-30 dark:opacity-15" />
 
       {/* Top-left corner sunlight optical flare (gentle drift on pointer move) */}
       <div
