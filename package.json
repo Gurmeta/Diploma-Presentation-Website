@@ -5,12 +5,15 @@
   "type": "module",
   "description": "Interactive thesis defense presentation: automated website provisioning with Azure and Terraform (IaC)",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
+    "dev": "vite --port=3000",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --test src/sim/terraform.test.ts"
   },
   "dependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "flag-icons": "^7.9.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",

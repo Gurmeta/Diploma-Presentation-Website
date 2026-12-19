@@ -1,30 +1,14 @@
 import { Award, GraduationCap, MapPin } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import PlanPanel from '../components/PlanPanel';
-import TechLogo from '../components/TechLogo';
+import TechLogo, { type TechName } from '../components/TechLogo';
 import FlagBadge from '../components/FlagBadge';
 
-const STACK = [
-  {
-    name: 'Terraform',
-    items: [{ path: 'terraform/terraform-original.svg', fallback: 'terraform' as const }],
-  },
-  {
-    name: 'Microsoft Azure',
-    items: [{ path: 'azure/azure-original.svg', fallback: 'azure' as const }],
-  },
-  {
-    name: 'NGINX',
-    items: [{ path: 'nginx/nginx-original.svg', fallback: 'nginx' as const }],
-  },
-  {
-    name: 'HTML · CSS · JS',
-    items: [
-      { path: 'html5/html5-original.svg', fallback: 'web' as const },
-      { path: 'css3/css3-original.svg', fallback: 'web' as const },
-      { path: 'javascript/javascript-original.svg', fallback: 'web' as const },
-    ],
-  },
+const STACK: { name: string; logos: TechName[] }[] = [
+  { name: 'Terraform', logos: ['terraform'] },
+  { name: 'Microsoft Azure', logos: ['azure'] },
+  { name: 'NGINX', logos: ['nginx'] },
+  { name: 'HTML · CSS · JS', logos: ['html5', 'css3', 'javascript'] },
 ];
 
 export default function TitleSlide() {
@@ -55,8 +39,8 @@ export default function TitleSlide() {
               className="aero-glass-interactive inline-flex items-center gap-2 px-3 py-2 rounded-lg"
             >
               <span className="inline-flex items-center gap-1.5">
-                {group.items.map((logo) => (
-                  <TechLogo key={logo.path} path={logo.path} fallback={logo.fallback} size={18} />
+                {group.logos.map((logo) => (
+                  <TechLogo key={logo} name={logo} />
                 ))}
               </span>
               <span className="font-medium text-[0.82rem] whitespace-nowrap">{group.name}</span>
