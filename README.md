@@ -14,6 +14,8 @@
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-06b6d4?logo=tailwindcss&logoColor=white)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
+<img src="docs/title-slide.jpg" alt="Title slide with the thesis title and the Terraform resources being created" width="900">
+
 </div>
 
 Built for my bachelor's thesis at the University of Telecommunications and Posts (UTP), Sofia. The thesis creates a website on Microsoft Azure with Infrastructure as Code (HashiCorp Terraform). The deck lets the audience try it: a Terraform terminal, a cost calculator and comparison charts.
@@ -47,6 +49,8 @@ Slide 5 is the centrepiece. The terminal is a simulation that runs in your brows
 
 The two failing scenarios reproduce real errors from the thesis (slide 4). You can also edit `location` and `size` yourself.
 
+<img src="docs/demo-slide.jpg" alt="Demo slide with the architecture diagram after a successful apply and the Terraform terminal" width="900">
+
 ## What's inside
 
 | Slide | Content |
@@ -62,6 +66,7 @@ The two failing scenarios reproduce real errors from the thesis (slide 4). You c
 
 ## Features
 
+- Look inspired by Sony VAIO and Frutiger Aero: frosted glass panels over an edelweiss backdrop, with separate light and dark artwork
 - Bilingual UI (BG/EN) and a light/dark theme; both choices are remembered, and the theme follows the system setting until you pick one
 - Keyboard, touch swipe and on-screen navigation; every slide has its own link (`#5`)
 - Responsive layout: sidebar on desktop, slide menu and bottom controls on phones
@@ -99,7 +104,7 @@ npm run dev        # http://localhost:3000
 | `npm run lint` | Type check (`tsc --noEmit`) |
 | `npm test` | Tests of the simulator (needs Node.js 22.18 or newer) |
 | `npm run build` | Type check and production build into `dist/` |
-| `npm run preview` | Serve the production build locally |
+| `npm run preview` | Serve the production build at `http://localhost:4173/Diploma-Presentation-Website/` |
 
 ## Project structure
 
@@ -107,11 +112,15 @@ npm run dev        # http://localhost:3000
 src/
 ├── App.tsx                     # Shell: sidebar, navigation, keyboard and swipe
 ├── slides/                     # One component per slide, plus the slide order
+├── assets/                     # Backdrops, university logo and technology logos
 ├── components/
 │   ├── InteractiveShowcase.tsx # Demo slide: scenarios, drift demo, terminal
 │   ├── ArchitectureDiagram.tsx # Clickable SVG diagram of the nine resources
 │   ├── InteractiveCharts.tsx   # Comparison, cost calculator, latency
 │   ├── PlanPanel.tsx           # Animated resource list on the title slide
+│   ├── AeroBackdrop.tsx        # Edelweiss backdrop with a soft light effect
+│   ├── TechLogo.tsx
+│   ├── FlagBadge.tsx
 │   ├── LanguageSwitch.tsx
 │   ├── ThemeToggle.tsx
 │   ├── SlideHeader.tsx
@@ -125,6 +134,10 @@ src/
 ├── theme/ThemeProvider.tsx     # Light/dark state, persistence, data-theme on <html>
 ├── utils/matrixHtml.ts         # HTML of the demo site shown in the simulated browser
 └── index.css                   # Design tokens (light and dark) and base styles
+.github/workflows/
+├── ci.yml                      # Checks on every pull request
+└── deploy.yml                  # Publishes main to GitHub Pages
+docs/                           # Screenshots used in this README
 ```
 
 ### Changing text or adding a language
@@ -135,7 +148,9 @@ Terraform output inside the terminal simulator is intentionally kept in English,
 
 ## Deployment (GitHub Pages)
 
-Every push to `main` runs [`deploy.yml`](.github/workflows/deploy.yml), which builds the site and publishes it.  
+`main` accepts changes only through a pull request that passes the `check` job in [`ci.yml`](.github/workflows/ci.yml): type check, tests, build and the published asset paths.
+
+Every merge into `main` runs [`deploy.yml`](.github/workflows/deploy.yml), which builds the site and publishes it.  
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 If the repository is renamed, update `base` in [`vite.config.ts`](vite.config.ts).
@@ -151,7 +166,7 @@ If the repository is renamed, update `base` in [`vite.config.ts`](vite.config.ts
 Слайд 5 е централният. Терминалът е симулация в браузъра и не изпраща заявки към Azure.
 
 1. Отворете слайд 5 (**Демо**) или директно [`#5`](https://gurmeta.github.io/Diploma-Presentation-Website/?lang=bg#5).
-2. Изберете сценарий от „Сценарии за изпробване“: грешка от Azure Policy, нулева квота или успешно внедряване.
+2. Изберете сценарий от „Сценарии за изпробване“: грешка от Azure Policy, нулева квота или успешно разгръщане.
 3. Натиснете `terraform init`, после `terraform plan`, после `terraform apply -auto-approve`. Ресурсите светват в диаграмата; изберете ресурс, за да видите какво прави.
 4. След успешния `apply` отворете „Сайтът“.
 5. От „Счупете нещо ръчно“ направете промяна извън Terraform и вижте какво засича `plan`.
@@ -163,7 +178,7 @@ If the repository is renamed, update `base` in [`vite.config.ts`](vite.config.ts
 - **Език:** превключвател БГ/EN в страничната лента (или `?lang=bg` / `?lang=en` в адреса).
 - **Навигация:** `←` / `→`, `Интервал`, плъзгане на мобилно устройство, `F` за цял екран.
 - **Стартиране:** `npm install`, после `npm run dev`.
-- **Деплой:** автоматичен при push към `main` чрез GitHub Actions (Settings → Pages → Source: GitHub Actions).
+- **Деплой:** автоматичен след merge на PR в `main` чрез GitHub Actions (Settings → Pages → Source: GitHub Actions).
 
 ## Author
 
