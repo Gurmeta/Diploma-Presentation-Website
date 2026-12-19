@@ -1,17 +1,23 @@
 import { LANGS, useI18n, type Lang } from '../i18n/I18nProvider';
+import FlagBadge, { type FlagCode } from './FlagBadge';
 
-const LABELS: Record<Lang, { short: string; full: string }> = {
-  bg: { short: 'BG', full: 'Български' },
-  en: { short: 'EN', full: 'English' },
+const META: Record<Lang, { short: string; full: string; flag: FlagCode }> = {
+  bg: { short: 'BG', full: 'Български', flag: 'bg' },
+  en: { short: 'EN', full: 'English', flag: 'gb' },
 };
 
 export default function LanguageSwitch() {
   const { lang, setLang, t } = useI18n();
 
   return (
-    <div role="group" aria-label={t.ui.languageLabel} className="inline-flex border border-rule rounded-sm overflow-hidden bg-sheet">
+    <div
+      role="group"
+      aria-label={t.ui.languageLabel}
+      className="inline-flex items-center p-0.5 rounded-lg aero-glass shrink-0"
+    >
       {LANGS.map((code) => {
         const active = code === lang;
+        const item = META[code];
         return (
           <button
             key={code}
@@ -19,13 +25,16 @@ export default function LanguageSwitch() {
             lang={code}
             onClick={() => setLang(code)}
             aria-pressed={active}
-            aria-label={LABELS[code].full}
-            title={LABELS[code].full}
-            className={`px-2.5 py-1.5 text-xs font-semibold tracking-wide transition-colors cursor-pointer ${
-              active ? 'bg-ink text-sheet' : 'text-ink-2 hover:bg-rule-soft'
+            aria-label={item.full}
+            title={item.full}
+            className={`inline-flex items-center gap-1.5 px-2 py-1.5 text-[0.72rem] font-semibold tracking-wide rounded-[6px] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+              active
+                ? 'aero-btn-primary text-white'
+                : 'text-ink-2 hover:text-ink hover:bg-azure-soft'
             }`}
           >
-            {LABELS[code].short}
+            <FlagBadge code={item.flag} size="sm" />
+            <span>{item.short}</span>
           </button>
         );
       })}

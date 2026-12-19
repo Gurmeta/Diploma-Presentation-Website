@@ -14,7 +14,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className="inline-flex items-center justify-center w-9 h-9 rounded-sm border border-rule bg-sheet text-ink-2 hover:bg-rule-soft hover:text-ink transition-colors cursor-pointer"
+      className="aero-btn inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink-2 hover:text-azure cursor-pointer shrink-0"
     >
       {toDark ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
     </button>

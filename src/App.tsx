@@ -1,6 +1,24 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Maximize, Menu, Minimize, X } from 'lucide-react';
+import {
+  BarChart3,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  ListChecks,
+  Maximize,
+  Menu,
+  Minimize,
+  Presentation,
+  Target,
+  Terminal,
+  Wrench,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import AeroBackdrop from './components/AeroBackdrop';
+import FlagBadge from './components/FlagBadge';
 import VutpLogo from './components/VutpLogo';
 import LanguageSwitch from './components/LanguageSwitch';
 import ThemeToggle from './components/ThemeToggle';
@@ -9,6 +27,17 @@ import { SLIDE_KEYS, SlideContent } from './slides';
 
 const TOTAL_SLIDES = SLIDE_KEYS.length;
 const SWIPE_THRESHOLD_PX = 60;
+
+const SLIDE_ICONS: LucideIcon[] = [
+  Presentation,
+  Target,
+  ListChecks,
+  Wrench,
+  Terminal,
+  CheckCircle2,
+  Heart,
+  BarChart3,
+];
 
 /** Reads the slide number from the URL hash (#3), falling back to the first slide. */
 function readSlideFromHash(): number {
@@ -34,31 +63,56 @@ const pad = (n: number) => String(n).padStart(2, '0');
 interface SlideListProps {
   current: number;
   onSelect: (id: number) => void;
+  layoutPrefix: string;
 }
 
-function SlideList({ current, onSelect }: SlideListProps) {
+function SlideList({ current, onSelect, layoutPrefix }: SlideListProps) {
   const { t } = useI18n();
+  const reduceMotion = useReducedMotion();
 
   return (
-    <nav aria-label={t.ui.slidesNav}>
-      <ol className="flex flex-col">
+    <nav aria-label={t.ui.slidesNav} className="px-3">
+      <ol className="flex flex-col gap-1">
         {t.slides.map((slide, i) => {
           const id = i + 1;
           const active = id === current;
+          const Icon = SLIDE_ICONS[i] ?? Presentation;
           return (
-            <li key={id}>
+            <li key={id} className="relative">
+              {active && (
+                <motion.span
+                  layoutId={reduceMotion ? undefined : `${layoutPrefix}-active-slide`}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute inset-0 rounded-lg aero-glass pointer-events-none"
+                  aria-hidden="true"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => onSelect(id)}
                 aria-current={active ? 'page' : undefined}
-                className={`group w-full flex items-baseline gap-3 py-2.5 pl-4 pr-3 text-left border-l-2 transition-colors cursor-pointer ${
-                  active
-                    ? 'border-azure text-ink bg-sheet'
-                    : 'border-transparent text-ink-2 hover:text-ink hover:border-rule'
+                className={`relative z-10 group w-full flex items-center gap-3 py-2.5 px-3 text-left rounded-lg transition-colors duration-150 cursor-pointer ${
+                  active ? 'text-ink' : 'text-ink-2 hover:text-ink hover:bg-azure-soft/60'
                 }`}
               >
-                <span className={`mono text-[0.7rem] tabular-nums ${active ? 'text-azure' : 'text-ink-3'}`}>{pad(id)}</span>
-                <span className={`text-[0.85rem] leading-snug ${active ? 'font-semibold' : ''}`}>{slide.title}</span>
+                <span
+                  className={`inline-flex items-center justify-center w-7 h-7 rounded-md shrink-0 transition-colors ${
+                    active
+                      ? 'aero-btn-primary text-white'
+                      : 'bg-azure-soft/60 text-azure group-hover:bg-azure-soft'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <Icon size={14} strokeWidth={1.85} />
+                </span>
+                <span className="flex flex-col min-w-0 leading-tight">
+                  <span className={`text-[0.82rem] truncate ${active ? 'font-semibold' : 'font-medium'}`}>
+                    {slide.title}
+                  </span>
+                  <span className={`mono text-[0.64rem] tabular-nums mt-0.5 ${active ? 'text-azure' : 'text-ink-3'}`}>
+                    {pad(id)} / {pad(TOTAL_SLIDES)}
+                  </span>
+                </span>
               </button>
             </li>
           );
@@ -137,7 +191,7 @@ export default function App() {
           break;
         case ' ':
         case 'Enter':
-          if (interactive) return; // let buttons and form controls work normally
+          if (interactive) return;
           e.preventDefault();
           handleNext();
           break;
@@ -199,51 +253,65 @@ export default function App() {
 
   return (
     <div
-      className="min-h-dvh lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]"
+      className="relative min-h-dvh lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <a href="#main-content" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }}>
+      <AeroBackdrop />
+
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('main-content')?.focus();
+        }}
+      >
         {t.ui.skipToContent}
       </a>
 
-      {/* Desktop rail: identity, language and the slide index */}
-      <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-dvh border-r border-rule bg-paper" inert={menuOpen}>
-        <div className="px-5 pt-6 pb-5 border-b border-rule">
+      {/* Desktop rail: identity, frosted slide index, language flags & theme */}
+      <aside
+        className="relative z-20 hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-dvh aero-glass-rail border-r aero-hairline"
+        inert={menuOpen}
+      >
+        <div className="px-5 pt-6 pb-5 border-b aero-hairline">
           <VutpLogo />
         </div>
-        <div className="flex-1 overflow-y-auto py-5 panel-scroll">
-          <SlideList current={currentSlide} onSelect={goTo} />
+        <div className="flex-1 overflow-y-auto py-4 panel-scroll">
+          <SlideList current={currentSlide} onSelect={goTo} layoutPrefix="desktop" />
         </div>
-        <div className="px-5 py-4 border-t border-rule flex flex-col gap-3">
+        <div className="px-4 py-4 border-t aero-hairline flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <LanguageSwitch />
-            <ThemeToggle />
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-sm border border-rule bg-sheet text-ink-2 hover:bg-rule-soft transition-colors cursor-pointer"
-              aria-label={isFullscreen ? t.ui.exitFullscreen : t.ui.fullscreen}
-              title={`${isFullscreen ? t.ui.exitFullscreen : t.ui.fullscreen} (F)`}
-            >
-              {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <ThemeToggle />
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="aero-btn inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink-2 hover:text-azure cursor-pointer shrink-0"
+                aria-label={isFullscreen ? t.ui.exitFullscreen : t.ui.fullscreen}
+                title={`${isFullscreen ? t.ui.exitFullscreen : t.ui.fullscreen} (F)`}
+              >
+                {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
+              </button>
+            </div>
           </div>
-          <p className="text-[0.7rem] text-ink-3 leading-snug">{t.ui.keysHint}</p>
+          <p className="text-[0.68rem] text-ink-3 leading-snug text-center">{t.ui.keysHint}</p>
         </div>
       </aside>
 
-      <div className="flex flex-col min-h-dvh min-w-0" inert={menuOpen}>
+      <div className="relative z-10 flex flex-col min-h-dvh min-w-0" inert={menuOpen}>
         {/* Mobile and tablet top bar */}
-        <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-3 px-4 py-2.5 bg-paper border-b border-rule">
+        <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 px-3.5 py-2 aero-glass-rail border-b aero-hairline">
           <VutpLogo />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <LanguageSwitch />
             <ThemeToggle />
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-sm border border-rule bg-sheet text-ink cursor-pointer"
+              className="aero-btn inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink cursor-pointer shrink-0"
               aria-label={t.ui.menuOpen}
               aria-expanded={menuOpen}
             >
@@ -252,8 +320,9 @@ export default function App() {
           </div>
         </header>
 
+        {/* Subtle glossy progress bar */}
         <div
-          className="h-0.5 bg-rule-soft"
+          className="h-[3px] bg-rule-soft overflow-hidden"
           role="progressbar"
           aria-label={t.ui.progress}
           aria-valuemin={1}
@@ -261,25 +330,25 @@ export default function App() {
           aria-valuenow={currentSlide}
         >
           <div
-            className="h-full bg-azure transition-[width] duration-300 ease-out"
-            style={{ width: `${(currentSlide / TOTAL_SLIDES) * 100}%` }}
+            className="h-full bg-azure aero-gloss-fill transition-transform duration-300 ease-out origin-left"
+            style={{ transform: `scaleX(${currentSlide / TOTAL_SLIDES})` }}
           />
         </div>
 
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-5 sm:px-8 lg:px-14 py-8 lg:py-12 focus:outline-none"
+          className="flex-1 px-4 sm:px-8 lg:px-14 py-7 lg:py-11 focus:outline-none"
           aria-label={t.ui.slideAria(currentSlide, TOTAL_SLIDES, slide.title)}
         >
           <div className="mx-auto w-full max-w-[72rem]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentSlide}
-                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeOut' }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
               >
                 <SlideContent slideId={currentSlide} />
               </motion.div>
@@ -287,18 +356,21 @@ export default function App() {
           </div>
         </main>
 
-        <footer className="sticky bottom-0 z-30 bg-paper border-t border-rule px-4 sm:px-8 lg:px-14 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <footer className="sticky bottom-0 z-30 aero-glass-rail border-t aero-hairline px-4 sm:px-8 lg:px-14 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto w-full max-w-[72rem] flex items-center justify-between gap-4">
-            <p className="hidden md:block text-xs text-ink-3 truncate">{t.ui.footer}</p>
+            <p className="hidden md:flex items-center gap-2 text-xs text-ink-3 truncate">
+              <FlagBadge code="bg" size="sm" />
+              <span className="truncate">{t.ui.footer}</span>
+            </p>
 
             <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
               <button
                 type="button"
                 onClick={handlePrev}
                 disabled={currentSlide === 1}
-                className="inline-flex items-center gap-1.5 pl-2.5 pr-4 py-2.5 text-sm font-medium rounded-sm border border-rule bg-sheet text-ink hover:bg-rule-soft transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="aero-btn inline-flex items-center gap-1.5 pl-2.5 pr-4 py-2 text-sm font-medium rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={16} aria-hidden="true" />
                 {t.ui.prev}
               </button>
 
@@ -310,17 +382,17 @@ export default function App() {
                 type="button"
                 onClick={handleNext}
                 disabled={currentSlide === TOTAL_SLIDES}
-                className="inline-flex items-center gap-1.5 pl-4 pr-2.5 py-2.5 text-sm font-medium rounded-sm border border-ink bg-ink text-sheet hover:bg-ink-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="aero-btn-primary inline-flex items-center gap-1.5 pl-4 pr-2.5 py-2 text-sm font-medium rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
               >
                 {t.ui.next}
-                <ChevronRight size={16} />
+                <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
         </footer>
       </div>
 
-      {/* Mobile slide list */}
+      {/* Mobile slide list drawer */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -328,27 +400,31 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.15 }}
+            transition={{ duration: reduceMotion ? 0 : 0.16 }}
           >
             <button
               type="button"
-              className="absolute inset-0 bg-ink/50 cursor-default"
+              className="absolute inset-0 bg-[#0b1b2e]/45 cursor-default"
               aria-label={t.ui.menuClose}
               onClick={() => setMenuOpen(false)}
               tabIndex={-1}
             />
-            <div
+            <motion.div
               role="dialog"
               aria-modal="true"
               aria-label={t.ui.slidesNav}
-              className="relative ml-auto w-[min(20rem,86vw)] h-full bg-paper border-l border-rule flex flex-col"
+              initial={reduceMotion ? false : { x: 24, opacity: 0.9 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={reduceMotion ? { opacity: 0 } : { x: 24, opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="relative ml-auto w-[min(20rem,86vw)] h-full aero-glass-rail border-l aero-hairline flex flex-col shadow-2xl"
             >
-              <div className="flex items-center justify-between px-4 py-3 border-b border-rule">
-                <span className="text-sm font-semibold">{t.ui.slidesNav}</span>
+              <div className="flex items-center justify-between px-4 py-3 border-b aero-hairline">
+                <span className="text-sm font-semibold text-ink">{t.ui.slidesNav}</span>
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-sm border border-rule bg-sheet cursor-pointer"
+                  className="aero-btn inline-flex items-center justify-center w-9 h-9 rounded-lg cursor-pointer"
                   aria-label={t.ui.menuClose}
                   autoFocus
                 >
@@ -356,10 +432,13 @@ export default function App() {
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto py-3">
-                <SlideList current={currentSlide} onSelect={goTo} />
+                <SlideList current={currentSlide} onSelect={goTo} layoutPrefix="mobile" />
               </div>
-              <p className="px-4 py-3 border-t border-rule text-xs text-ink-3">{t.ui.footer}</p>
-            </div>
+              <p className="flex items-center gap-2 px-4 py-3 border-t aero-hairline text-xs text-ink-3">
+                <FlagBadge code="bg" size="sm" />
+                <span className="truncate">{t.ui.footer}</span>
+              </p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

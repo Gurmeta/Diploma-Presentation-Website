@@ -1,20 +1,25 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
+  Activity,
   AlertCircle,
   Check,
   CheckCircle,
   Circle,
+  Globe,
   Lock,
   Maximize2,
   Play,
   RefreshCw,
+  SlidersHorizontal,
+  Terminal,
   Trash2,
   X,
   XCircle,
 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import { getMatrixHtml } from '../utils/matrixHtml';
+import FlagBadge, { type FlagCode } from './FlagBadge';
 
 type LineType = 'info' | 'success' | 'error' | 'input';
 
@@ -43,20 +48,23 @@ const DEMO_IP = '203.0.113.10';
 const DIAGRAM_URL = `${import.meta.env.BASE_URL}architecture-diagram.png`;
 
 const LINE_STYLE: Record<LineType, string> = {
-  error: 'text-[#ff9a90]',
-  success: 'text-[#7fe0a8]',
-  input: 'text-[#8cc4ff] font-medium',
-  info: 'text-term-text/85',
+  error: 'text-[#ff9c92]',
+  success: 'text-[#7ce0ab]',
+  input: 'text-[#89c6ff] font-medium',
+  info: 'text-term-text/88',
 };
 
-const PRESET_STYLE: Record<Preset, { icon: typeof AlertCircle; bar: string; text: string }> = {
-  policy: { icon: AlertCircle, bar: 'border-l-warn', text: 'text-warn' },
-  quota: { icon: XCircle, bar: 'border-l-err', text: 'text-err' },
-  ok: { icon: CheckCircle, bar: 'border-l-add', text: 'text-add' },
+const PRESET_STYLE: Record<Preset, { icon: typeof AlertCircle; soft: string; text: string; flag: FlagCode }> = {
+  policy: { icon: AlertCircle, soft: 'bg-warn-soft', text: 'text-warn', flag: 'nl' },
+  quota: { icon: XCircle, soft: 'bg-err-soft', text: 'text-err', flag: 'pl' },
+  ok: { icon: CheckCircle, soft: 'bg-add-soft', text: 'text-add', flag: 'pl' },
 };
 
-const selectClass =
-  'w-full text-sm p-2 rounded-sm border border-rule bg-sheet text-ink focus-visible:outline-azure';
+const REGION_FLAGS: Record<string, FlagCode> = {
+  'West Europe': 'nl',
+  'North Europe': 'ie',
+  'Poland Central': 'pl',
+};
 
 export default function InteractiveShowcase() {
   const { t } = useI18n();
@@ -251,8 +259,8 @@ export default function InteractiveShowcase() {
               append(`${remote} Fetched 46.1 MB in 8s (6026 kB/s)`, 'info');
               append(`${remote} Unpacking nginx (1.30.2-1~jammy) ...`, 'info');
               append(`${remote} Setting up nginx (1.30.2-1~jammy) ...`, 'info');
-              append(`${remote} ✅ Nginx is active`, 'success');
-              append(`${remote} ✅ Diploma website deployed!`, 'success');
+              append(`${remote} ✓ Nginx is active`, 'success');
+              append(`${remote} ✓ Diploma website deployed!`, 'success');
               append('null_resource.web_provisioning: Creation complete after 46s', 'success');
 
               setAzureResources((prev) => ({ ...prev, nginx: true }));
@@ -316,15 +324,14 @@ export default function InteractiveShowcase() {
     { key: 'nginx', label: s.resources.nginx },
   ];
 
-  const actionButton =
-    'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-sm border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+  const activeRegionFlag = REGION_FLAGS[selectedRegion] ?? 'pl';
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] items-start">
       {/* Left: scenarios, terraform.tfvars and the resource monitor */}
-      <div className="flex flex-col gap-8 min-w-0">
-        <section>
-          <h2 className="text-sm font-semibold mb-3">{s.presetsHeading}</h2>
+      <div className="flex flex-col gap-5 min-w-0">
+        <section className="aero-glass rounded-xl p-4 sm:p-5">
+          <h2 className="text-sm font-semibold text-ink mb-3">{s.presetsHeading}</h2>
           <div className="flex flex-col gap-2">
             {(['policy', 'quota', 'ok'] as const).map((preset) => {
               const style = PRESET_STYLE[preset];
@@ -334,44 +341,53 @@ export default function InteractiveShowcase() {
                   key={preset}
                   type="button"
                   onClick={() => applyPreset(preset)}
-                  className={`flex items-center gap-2.5 text-left text-sm px-3 py-2.5 bg-sheet border border-rule border-l-4 ${style.bar} rounded-sm hover:bg-surface transition-colors cursor-pointer`}
+                  className="aero-btn flex items-center gap-2.5 text-left text-[0.8rem] px-3 py-2.5 rounded-lg cursor-pointer"
                 >
-                  <Icon size={15} className={`${style.text} shrink-0`} aria-hidden="true" />
-                  <span>{s.presets[preset]}</span>
+                  <span className={`inline-flex items-center justify-center w-6 h-6 rounded-md shrink-0 ${style.soft} ${style.text}`}>
+                    <Icon size={14} aria-hidden="true" />
+                  </span>
+                  <span className="flex-1 leading-snug text-ink">{s.presets[preset]}</span>
+                  <FlagBadge code={style.flag} size="sm" />
                 </button>
               );
             })}
           </div>
         </section>
 
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold">
-            <code className="text-[0.8rem]" translate="no">{s.tfvars}</code>
+        <section className="aero-glass rounded-xl p-4 sm:p-5 flex flex-col gap-3.5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <SlidersHorizontal size={15} className="text-azure shrink-0" aria-hidden="true" />
+            <code className="text-[0.78rem]" translate="no">{s.tfvars}</code>
           </h2>
+
           <label className="block">
-            <span className="text-xs text-ink-3 block mb-1">{s.locationLabel}</span>
+            <span className="flex items-center justify-between gap-2 text-xs text-ink-3 mb-1.5">
+              <span>{s.locationLabel}</span>
+              <FlagBadge code={activeRegionFlag} size="sm" />
+            </span>
             <select
               value={selectedRegion}
               onChange={(e) => {
                 setSelectedRegion(e.target.value);
                 setDeploymentStep(0);
               }}
-              className={selectClass}
+              className="aero-select w-full text-sm px-2.5 py-2 rounded-lg focus-visible:outline-azure"
             >
               <option value="West Europe">{s.regionOptions.west}</option>
               <option value="North Europe">{s.regionOptions.north}</option>
               <option value="Poland Central">{s.regionOptions.poland}</option>
             </select>
           </label>
+
           <label className="block">
-            <span className="text-xs text-ink-3 block mb-1">{s.sizeLabel}</span>
+            <span className="text-xs text-ink-3 block mb-1.5">{s.sizeLabel}</span>
             <select
               value={selectedSize}
               onChange={(e) => {
                 setSelectedSize(e.target.value);
                 setDeploymentStep(0);
               }}
-              className={selectClass}
+              className="aero-select w-full text-sm px-2.5 py-2 rounded-lg focus-visible:outline-azure"
             >
               <option value="Standard_B1s">{s.sizeOptions.b1s}</option>
               <option value="Standard_B2ls_v2">{s.sizeOptions.b2}</option>
@@ -380,16 +396,19 @@ export default function InteractiveShowcase() {
           </label>
         </section>
 
-        <section>
-          <h2 className="text-sm font-semibold mb-3">{s.monitorHeading}</h2>
-          <ul className="border-t border-rule">
+        <section className="aero-glass rounded-xl p-4 sm:p-5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink mb-3">
+            <Activity size={15} className="text-azure shrink-0" aria-hidden="true" />
+            <span>{s.monitorHeading}</span>
+          </h2>
+          <ul className="border-t aero-hairline">
             {resourceRows.map(({ key, label }) => {
               const up = azureResources[key];
               return (
                 <li key={key} className="flex items-center justify-between gap-3 py-2 border-b border-rule-soft text-sm">
-                  <span className={up ? 'text-ink' : 'text-ink-3'}>{label}</span>
-                  <span className={`inline-flex items-center gap-1 text-xs ${up ? 'text-add' : 'text-ink-3'}`}>
-                    {up ? <Check size={14} strokeWidth={3} /> : <Circle size={10} />}
+                  <span className={up ? 'text-ink font-medium' : 'text-ink-3'}>{label}</span>
+                  <span className={`inline-flex items-center gap-1 text-xs font-medium ${up ? 'text-add' : 'text-ink-3'}`}>
+                    {up ? <Check size={14} strokeWidth={2.8} /> : <Circle size={10} />}
                     <span className="sr-only">{up ? t.title.planCreated : t.title.planCreate}</span>
                   </span>
                 </li>
@@ -400,45 +419,49 @@ export default function InteractiveShowcase() {
           <button
             type="button"
             onClick={() => setIsDiagramOpen(true)}
-            className="group mt-4 flex w-full items-center gap-3 text-left text-sm border border-rule bg-sheet rounded-sm p-2 hover:border-azure transition-colors cursor-pointer"
+            className="aero-btn group mt-4 flex w-full items-center gap-3 text-left text-sm rounded-lg p-2 cursor-pointer"
             title={s.openDiagram}
           >
             <img
               src={DIAGRAM_URL}
               alt=""
-              className="h-14 w-20 object-cover object-top rounded-[2px] border border-rule-soft bg-white shrink-0"
+              className="h-14 w-20 object-cover object-top rounded-md border aero-hairline bg-white shrink-0"
               width={80}
               height={56}
               loading="lazy"
+              referrerPolicy="no-referrer"
               onError={(e) => {
                 e.currentTarget.style.visibility = 'hidden';
               }}
             />
-            <span className="flex-1 leading-snug">{s.openDiagram}</span>
+            <span className="flex-1 leading-snug text-ink font-medium text-[0.8rem]">{s.openDiagram}</span>
             <Maximize2 size={14} className="text-ink-3 group-hover:text-azure shrink-0" aria-hidden="true" />
           </button>
         </section>
       </div>
 
-      {/* Right: simulated browser and terminal */}
-      <div className="flex flex-col gap-6 min-w-0">
-        <div className="rounded-sm border border-rule bg-sheet overflow-hidden flex flex-col h-[21rem]">
-          <div className="flex items-center gap-3 px-3 py-2 bg-paper border-b border-rule">
+      {/* Right: simulated Aero browser and smoked sapphire VAIO terminal */}
+      <div className="flex flex-col gap-5 min-w-0">
+        <div className="aero-glass rounded-xl overflow-hidden flex flex-col h-[21rem]">
+          <div className="flex items-center gap-3 px-3.5 py-2.5 border-b aero-hairline bg-white/35 dark:bg-white/5">
             <span className="flex gap-1.5" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-rule" />
-              <span className="w-2.5 h-2.5 rounded-full bg-rule" />
-              <span className="w-2.5 h-2.5 rounded-full bg-rule" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#e37d75]/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#e5bc69]/85" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#74c48f]/85" />
             </span>
-            <span className="text-xs text-ink-3 truncate hidden sm:block">{s.browserTab}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs text-ink-2 truncate">
+              <Globe size={12} className="text-azure shrink-0" aria-hidden="true" />
+              <span className="truncate">{s.browserTab}</span>
+            </span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-2 border-b border-rule bg-sheet">
-            <Lock size={13} className="text-ink-3 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2 px-3.5 py-2 border-b aero-hairline bg-white/45 dark:bg-white/[0.04]">
+            <Lock size={13} className="text-azure shrink-0" aria-hidden="true" />
             <span className="mono text-xs text-ink-2 truncate">
               {azureResources.nginx ? `http://${DEMO_IP}/` : 'about:blank'}
             </span>
           </div>
 
-          <div className="grow relative bg-surface">
+          <div className="grow relative bg-white/55 dark:bg-[#0e1f33]/75">
             {azureResources.nginx ? (
               <iframe
                 srcDoc={getMatrixHtml(t, DEMO_IP)}
@@ -448,9 +471,13 @@ export default function InteractiveShowcase() {
               />
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-center px-6">
+                <Globe size={28} className="text-azure/50 mb-1" strokeWidth={1.5} aria-hidden="true" />
                 <h3 className="text-lg font-semibold text-ink">{s.offlineTitle}</h3>
                 <p className="text-sm text-ink-3">{s.offlineText(DEMO_IP)}</p>
-                <span className="mt-4 inline-block px-4 py-1.5 bg-azure text-paper text-sm rounded-sm select-none" aria-hidden="true">
+                <span
+                  className="mt-4 inline-block px-4 py-1.5 aero-btn-primary text-white text-sm rounded-lg select-none"
+                  aria-hidden="true"
+                >
                   {s.reload}
                 </span>
               </div>
@@ -458,20 +485,31 @@ export default function InteractiveShowcase() {
           </div>
         </div>
 
-        <div className="rounded-sm bg-term text-term-text overflow-hidden flex flex-col h-[22rem] border border-rule">
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-term-2 text-xs">
-            <span className="font-medium text-white">{s.terminalTitle}</span>
-            <div className="flex items-center gap-4 text-term-text/75">
-              <span aria-live="polite">
+        <div className="aero-terminal rounded-xl overflow-hidden flex flex-col h-[22rem]">
+          <div className="aero-terminal-header flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
+            <span className="inline-flex items-center gap-2 font-medium text-white">
+              <Terminal size={13} className="text-[#85c7ff] shrink-0" aria-hidden="true" />
+              <span>{s.terminalTitle}</span>
+            </span>
+            <div className="flex items-center gap-4 text-term-text/78">
+              <span aria-live="polite" className="hidden sm:inline">
                 {s.status}: {isDeploying ? s.statusBusy : s.statusIdle}
               </span>
-              <button type="button" onClick={handleClear} className="hover:text-white transition-colors cursor-pointer">
+              <button
+                type="button"
+                onClick={handleClear}
+                className="px-2 py-0.5 rounded bg-white/8 hover:bg-white/16 border border-white/12 text-term-text hover:text-white transition-colors cursor-pointer"
+              >
                 {s.clear}
               </button>
             </div>
           </div>
 
-          <div className="mono grow overflow-y-auto px-4 py-3 text-[0.72rem] leading-relaxed panel-scroll select-text" role="log" translate="no">
+          <div
+            className="mono grow overflow-y-auto px-4 py-3 text-[0.72rem] leading-relaxed panel-scroll select-text"
+            role="log"
+            translate="no"
+          >
             {terminalLines.map((line, idx) => (
               <div key={idx} className={`${LINE_STYLE[line.type]} whitespace-pre-wrap break-words`}>
                 {line.text}
@@ -480,13 +518,13 @@ export default function InteractiveShowcase() {
             <div ref={terminalEndRef} />
           </div>
 
-          <div className="px-4 py-3 border-t border-term-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 py-3 border-t border-white/14 bg-white/[0.03] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={runInit}
                 disabled={isDeploying}
-                className={`${actionButton} mono border-term-2 bg-term-2 text-term-text hover:bg-[#1c2f4b]`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium mono rounded-lg border border-white/18 bg-white/10 text-term-text hover:bg-white/18 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Play size={11} aria-hidden="true" />
                 terraform init
@@ -495,7 +533,7 @@ export default function InteractiveShowcase() {
                 type="button"
                 onClick={runPlan}
                 disabled={isDeploying}
-                className={`${actionButton} mono border-term-2 bg-term-2 text-term-text hover:bg-[#1c2f4b]`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium mono rounded-lg border border-white/18 bg-white/10 text-term-text hover:bg-white/18 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Play size={11} aria-hidden="true" />
                 terraform plan
@@ -504,7 +542,7 @@ export default function InteractiveShowcase() {
                 type="button"
                 onClick={runApply}
                 disabled={isDeploying}
-                className={`${actionButton} mono border-[#2f6fb3] bg-[#123a63] text-[#cfe4fb] hover:bg-[#184a7d]`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium mono rounded-lg aero-btn-primary cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Play size={11} aria-hidden="true" />
                 terraform apply -auto-approve
@@ -513,13 +551,13 @@ export default function InteractiveShowcase() {
                 type="button"
                 onClick={runDestroy}
                 disabled={isDeploying}
-                className={`${actionButton} mono border-[#7a2f29] bg-[#3a1714] text-[#ffc3bd] hover:bg-[#4d1e1a]`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium mono rounded-lg border border-[#d46962]/45 bg-[#662622]/65 text-[#ffd1cc] hover:bg-[#7d2e29]/80 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Trash2 size={11} aria-hidden="true" />
                 terraform destroy
               </button>
             </div>
-            <p className="text-[0.7rem] text-term-text/55 flex items-center gap-1.5">
+            <p className="text-[0.68rem] text-term-text/60 flex items-center gap-1.5">
               <RefreshCw size={11} aria-hidden="true" />
               {s.hint}
             </p>
@@ -533,26 +571,30 @@ export default function InteractiveShowcase() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/70 overscroll-contain"
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-[#081526]/68 overscroll-contain"
             onClick={() => setIsDiagramOpen(false)}
           >
-            <div
+            <motion.div
               role="dialog"
               aria-modal="true"
               aria-label={s.diagramHeading}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-sheet rounded-sm max-w-6xl w-full flex flex-col overflow-hidden border border-rule h-[88vh]"
+              className="aero-glass rounded-2xl max-w-6xl w-full flex flex-col overflow-hidden h-[88vh]"
             >
-              <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-rule">
+              <div className="flex items-start justify-between gap-4 px-5 py-4 border-b aero-hairline">
                 <div>
-                  <h3 className="font-semibold">{s.diagramHeading}</h3>
+                  <h3 className="font-semibold text-ink">{s.diagramHeading}</h3>
                   <p className="text-xs text-ink-3 mt-0.5">{s.diagramSub}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsDiagramOpen(false)}
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-sm border border-rule bg-surface text-ink-2 hover:bg-rule-soft transition-colors cursor-pointer shrink-0"
+                  className="aero-btn inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink-2 hover:text-ink cursor-pointer shrink-0"
                   aria-label={s.close}
                   autoFocus
                 >
@@ -560,19 +602,20 @@ export default function InteractiveShowcase() {
                 </button>
               </div>
 
-              <div className="grow overflow-auto p-4 sm:p-6 bg-white flex items-center justify-center">
+              <div className="grow overflow-auto p-4 sm:p-6 bg-white/95 flex items-center justify-center">
                 {imgLoadError ? (
-                  <p className="text-sm text-ink-3">{s.diagramMissing}</p>
+                  <p className="text-sm text-[#4f6c88]">{s.diagramMissing}</p>
                 ) : (
                   <img
                     src={DIAGRAM_URL}
                     alt={s.diagramAlt}
+                    referrerPolicy="no-referrer"
                     onError={() => setImgLoadError(true)}
                     className="max-w-full max-h-full object-contain"
                   />
                 )}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

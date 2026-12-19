@@ -1,68 +1,125 @@
 @import "tailwindcss";
+@import "flag-icons/css/flag-icons.min.css";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * Design tokens.
- * The deck is styled like a drafting sheet: cool paper, ink-blue lines, and a
- * dark terminal panel as the heaviest element. Azure blue and Terraform violet
- * carry meaning (platform vs. code), not decoration.
+ * Design System: 2010 Sony VAIO Signature Edition × Frutiger Aero
  *
- * Colours are CSS variables so the light and dark themes swap in one place.
- * The theme is set through `data-theme` on <html> (see src/theme).
+ * Palette:
+ *   Light: Pale ice blue (#dce9f4 – #e8f1f9), pearl white glass,
+ *          brushed silver hairlines, calm glacier blue (#1f6096),
+ *          and deep navy ink (#12283e) for WCAG AA+ contrast.
+ *   Dark:  Nocturnal glacial slate (#0b1726 – #11243a), smoked pearl glass,
+ *          soft ice-silver specular edges, luminous glacier blue (#6cb4f0).
+ *
+ * Performance note:
+ *   Animations strictly target compositor properties (transform, opacity).
+ *   Backdrop blurs are kept moderate (12–16px) so older GPUs stay smooth.
  */
 :root {
   color-scheme: light;
 
-  --c-paper: #e8ebf0;
-  --c-sheet: #f8f9fb;
-  --c-surface: #ffffff;
-  --c-ink: #0e1a2b;
-  --c-ink-2: #3a485c;
-  --c-ink-3: #56647a;
-  --c-rule: #c6cdd8;
-  --c-rule-soft: #dde2ea;
+  --c-paper: #e2edf6;
+  --c-paper-2: #eef5fb;
+  --c-sheet: rgba(255, 255, 255, 0.72);
+  --c-surface: rgba(255, 255, 255, 0.86);
+  --c-ink: #12283e;
+  --c-ink-2: #314d69;
+  --c-ink-3: #4f6c88;
+  --c-rule: rgba(130, 160, 188, 0.36);
+  --c-rule-soft: rgba(145, 174, 200, 0.24);
 
-  --c-azure: #0a62bd;
-  --c-azure-soft: #dbe9f7;
-  --c-tf: #5a3ec2;
-  --c-tf-soft: #e6e0f8;
-  --c-add: #12693f;
-  --c-add-soft: #dcf0e5;
-  --c-warn: #9a470a;
-  --c-warn-soft: #fbead8;
-  --c-err: #ab2418;
-  --c-err-soft: #fbe3e0;
+  --c-azure: #1f6096;
+  --c-azure-bright: #337ab8;
+  --c-azure-soft: rgba(31, 96, 150, 0.12);
+  --c-tf: #5146a6;
+  --c-tf-soft: rgba(81, 70, 166, 0.12);
+  --c-add: #136b4c;
+  --c-add-soft: rgba(19, 107, 76, 0.12);
+  --c-warn: #945112;
+  --c-warn-soft: rgba(148, 81, 18, 0.12);
+  --c-err: #a42b23;
+  --c-err-soft: rgba(164, 43, 35, 0.12);
 
-  --c-term: #0b1524;
-  --c-term-2: #14233a;
-  --c-term-text: #d3e0f1;
+  /* Smoked sapphire obsidian glass (Sony VAIO Z-series bezel aesthetic) */
+  --c-term: #0c1d31;
+  --c-term-2: #152b44;
+  --c-term-text: #dce9f7;
+
+  /* Glass surface tokens */
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 245, 252, 0.62) 100%);
+  --glass-rail-bg: linear-gradient(180deg, rgba(247, 251, 255, 0.78) 0%, rgba(226, 238, 249, 0.68) 100%);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-outer-ring: rgba(114, 149, 182, 0.26);
+  --glass-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
+    0 0 0 1px var(--glass-outer-ring),
+    0 10px 28px -14px rgba(18, 40, 62, 0.16),
+    0 2px 6px -2px rgba(18, 40, 62, 0.06);
+  --glass-shadow-hover:
+    0 1px 0 0 rgba(255, 255, 255, 1) inset,
+    0 0 0 1px rgba(31, 96, 150, 0.32),
+    0 14px 32px -14px rgba(18, 40, 62, 0.22),
+    0 3px 8px -2px rgba(31, 96, 150, 0.08);
+  --glass-btn-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(234, 243, 251, 0.78) 100%);
+  --glass-btn-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(223, 237, 249, 0.88) 100%);
+  --glass-primary-bg: linear-gradient(180deg, #2d73ad 0%, #1f6096 55%, #184e7c 100%);
+  --glass-primary-hover: linear-gradient(180deg, #3680be 0%, #246aa4 55%, #1c588b 100%);
+  --term-shadow:
+    0 1px 0 0 rgba(205, 230, 255, 0.22) inset,
+    0 0 0 1px rgba(110, 155, 198, 0.28),
+    0 16px 36px -14px rgba(8, 22, 38, 0.36);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --c-paper: #0c1420;
-  --c-sheet: #121c2b;
-  --c-surface: #182538;
-  --c-ink: #e7eef8;
-  --c-ink-2: #b4c1d4;
-  --c-ink-3: #8f9db2;
-  --c-rule: #2b3a50;
-  --c-rule-soft: #1f2b3d;
+  --c-paper: #0c1928;
+  --c-paper-2: #12243a;
+  --c-sheet: rgba(18, 36, 58, 0.68);
+  --c-surface: rgba(24, 47, 74, 0.78);
+  --c-ink: #eaf3fc;
+  --c-ink-2: #b9cde2;
+  --c-ink-3: #8fa9c4;
+  --c-rule: rgba(145, 185, 225, 0.22);
+  --c-rule-soft: rgba(145, 185, 225, 0.14);
 
-  --c-azure: #5eacff;
-  --c-azure-soft: #143556;
-  --c-tf: #ab98ff;
-  --c-tf-soft: #2a2250;
-  --c-add: #5fd69a;
-  --c-add-soft: #143828;
-  --c-warn: #f2a762;
-  --c-warn-soft: #3b2512;
-  --c-err: #ff8f84;
-  --c-err-soft: #3f1c19;
+  --c-azure: #72baf5;
+  --c-azure-bright: #90cbff;
+  --c-azure-soft: rgba(114, 186, 245, 0.16);
+  --c-tf: #a89bff;
+  --c-tf-soft: rgba(168, 155, 255, 0.16);
+  --c-add: #62d8a4;
+  --c-add-soft: rgba(98, 216, 164, 0.15);
+  --c-warn: #f0ad6d;
+  --c-warn-soft: rgba(240, 173, 109, 0.15);
+  --c-err: #ff948a;
+  --c-err-soft: rgba(255, 148, 138, 0.16);
 
-  --c-term: #060d18;
-  --c-term-2: #101c2e;
-  --c-term-text: #d3e0f1;
+  --c-term: #071321;
+  --c-term-2: #10233a;
+  --c-term-text: #dce9f7;
+
+  --glass-bg: linear-gradient(155deg, rgba(25, 48, 74, 0.72) 0%, rgba(13, 28, 46, 0.60) 100%);
+  --glass-rail-bg: linear-gradient(180deg, rgba(16, 33, 54, 0.78) 0%, rgba(10, 22, 36, 0.72) 100%);
+  --glass-border: rgba(208, 232, 255, 0.16);
+  --glass-outer-ring: rgba(120, 165, 210, 0.22);
+  --glass-shadow:
+    0 1px 0 0 rgba(215, 236, 255, 0.14) inset,
+    0 0 0 1px var(--glass-outer-ring),
+    0 12px 30px -14px rgba(2, 8, 18, 0.56);
+  --glass-shadow-hover:
+    0 1px 0 0 rgba(215, 236, 255, 0.22) inset,
+    0 0 0 1px rgba(114, 186, 245, 0.38),
+    0 16px 34px -14px rgba(2, 8, 18, 0.68);
+  --glass-btn-bg: linear-gradient(180deg, rgba(35, 63, 96, 0.78) 0%, rgba(20, 39, 62, 0.74) 100%);
+  --glass-btn-hover: linear-gradient(180deg, rgba(46, 79, 118, 0.86) 0%, rgba(26, 49, 77, 0.82) 100%);
+  --glass-primary-bg: linear-gradient(180deg, #3c86c4 0%, #26679e 58%, #1c507c 100%);
+  --glass-primary-hover: linear-gradient(180deg, #4b94d1 0%, #2d74b0 58%, #215b8c 100%);
+  --term-shadow:
+    0 1px 0 0 rgba(205, 230, 255, 0.18) inset,
+    0 0 0 1px rgba(125, 172, 218, 0.24),
+    0 18px 40px -14px rgba(0, 0, 0, 0.62);
 }
 
 @theme inline {
@@ -96,20 +153,192 @@
 
 /* Scale with the viewport so the deck reads on a projector and on a phone */
 html {
-  font-size: clamp(16px, 0.55vw + 10px, 20px);
+  font-size: clamp(16px, 0.52vw + 10px, 19px);
   -webkit-text-size-adjust: 100%;
-  /* Keep focused elements clear of the sticky control bar */
   scroll-padding-bottom: 5rem;
 }
 
 body {
   margin: 0;
-  background: var(--c-paper);
+  background: linear-gradient(145deg, var(--c-paper) 0%, var(--c-paper-2) 100%);
   color: var(--c-ink);
   font-family: var(--font-sans);
   font-optical-sizing: auto;
   overscroll-behavior-x: none;
   text-rendering: optimizeLegibility;
+  min-height: 100dvh;
+}
+
+/* Frosted Pearl Glass surfaces (2010 Sony VAIO Signature Edition) */
+.aero-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+
+.aero-glass-interactive {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.aero-glass-interactive:hover {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.aero-glass-rail {
+  background: var(--glass-rail-bg);
+  backdrop-filter: blur(16px) saturate(1.18);
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+}
+
+.aero-btn {
+  background: var(--glass-btn-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.6) inset,
+    0 0 0 1px var(--glass-outer-ring),
+    0 2px 6px -2px rgba(18, 40, 62, 0.1);
+  color: var(--c-ink);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+:root[data-theme="dark"] .aero-btn {
+  box-shadow:
+    0 1px 0 0 rgba(220, 238, 255, 0.16) inset,
+    0 0 0 1px var(--glass-outer-ring),
+    0 3px 8px -2px rgba(0, 0, 0, 0.35);
+}
+
+.aero-btn:hover:not(:disabled) {
+  background: var(--glass-btn-hover);
+  transform: translate3d(0, -1px, 0);
+}
+
+.aero-btn:active:not(:disabled) {
+  transform: translate3d(0, 0, 0);
+}
+
+.aero-btn-primary {
+  background: var(--glass-primary-bg);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.42) inset,
+    0 0 0 1px rgba(18, 58, 94, 0.45),
+    0 4px 12px -4px rgba(31, 96, 150, 0.42);
+  color: #ffffff;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.aero-btn-primary:hover:not(:disabled) {
+  background: var(--glass-primary-hover);
+  transform: translate3d(0, -1px, 0);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.52) inset,
+    0 0 0 1px rgba(18, 58, 94, 0.55),
+    0 6px 16px -4px rgba(31, 96, 150, 0.5);
+}
+
+.aero-btn-primary:active:not(:disabled) {
+  transform: translate3d(0, 0, 0);
+}
+
+.aero-terminal {
+  background: linear-gradient(165deg, rgba(16, 36, 58, 0.94) 0%, rgba(9, 22, 38, 0.96) 100%);
+  border: 1px solid rgba(190, 220, 248, 0.24);
+  box-shadow: var(--term-shadow);
+  color: var(--c-term-text);
+  position: relative;
+}
+
+.aero-terminal-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border-bottom: 1px solid rgba(190, 220, 248, 0.16);
+}
+
+.aero-hairline {
+  border-color: var(--c-rule);
+}
+
+.aero-gloss-fill {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.06) 52%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+}
+
+/* Crisp vector flag badge */
+.vaio-flag {
+  display: inline-block;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(18, 40, 62, 0.14), 0 1px 2px rgba(18, 40, 62, 0.08);
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+:root[data-theme="dark"] .vaio-flag {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Gentle compositor-only ambient sunlight breathing */
+@keyframes aero-flare-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.94;
+    transform: translate3d(1.5%, 1%, 0) scale(1.04);
+  }
+}
+
+@keyframes aero-orb-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-12px, 10px, 0);
+  }
+}
+
+.aero-flare-anim {
+  animation: aero-flare-breathe 12s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.aero-orb-anim {
+  animation: aero-orb-drift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Select inputs in frosted pearl style */
+.aero-select {
+  background: var(--glass-btn-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.55) inset,
+    0 0 0 1px var(--glass-outer-ring);
+  color: var(--c-ink);
+}
+
+:root[data-theme="dark"] .aero-select option {
+  background: #102236;
+  color: #eaf3fc;
 }
 
 button,
@@ -122,35 +351,36 @@ input[type="range"],
 :focus-visible {
   outline: 2px solid var(--c-azure);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 ::selection {
   background: var(--c-azure-soft);
 }
 
-/* The UTP logo is a JPEG with a white background: give it a pad on dark */
-:root[data-theme="dark"] .logo-img {
+/* The UTP logo is a JPEG with a white background: frame it cleanly in pearl glass */
+.logo-img {
   background: #fff;
-  padding: 3px;
-  border-radius: 3px;
+  padding: 2px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px rgba(130, 160, 188, 0.25), 0 2px 6px rgba(18, 40, 62, 0.08);
 }
 
 /* Slide headings: one scale for every slide */
 .slide-title {
-  font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3rem);
+  font-size: clamp(1.7rem, 1.05rem + 2.15vw, 2.85rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 .slide-lede {
-  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+  font-size: clamp(0.98rem, 0.9rem + 0.3vw, 1.18rem);
   color: var(--c-ink-2);
-  line-height: 1.5;
-  max-width: 46rem;
+  line-height: 1.55;
+  max-width: 48rem;
   text-wrap: pretty;
 }
 
@@ -181,7 +411,7 @@ code,
   padding: 0.5rem 0.9rem;
   background: var(--c-ink);
   color: var(--c-paper);
-  border-radius: 2px;
+  border-radius: 6px;
   font-size: 0.875rem;
   transform: translateY(-200%);
 }
@@ -198,5 +428,10 @@ code,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .aero-flare-anim,
+  .aero-orb-anim {
+    animation: none !important;
   }
 }
