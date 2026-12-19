@@ -1,7 +1,7 @@
 import { Award, Building2, GraduationCap, MapPin } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import FlagBadge from '../components/FlagBadge';
-import Edelweiss from '../components/Edelweiss';
+import edelweissMacro from '../assets/images/edelweiss_macro_pearl_1797718400975.jpg';
 
 export default function ThanksSlide() {
   const { t } = useI18n();
@@ -28,7 +28,14 @@ export default function ThanksSlide() {
         <div className="flex justify-start lg:justify-end">
           <div className="aero-glass rounded-2xl p-2.5 max-w-[16rem] w-full">
             <div className="overflow-hidden rounded-xl aspect-square bg-paper">
-              <Edelweiss className="w-full h-full p-4" />
+              <img
+                src={edelweissMacro}
+                alt="Alpine edelweiss"
+                className="w-full h-full object-cover"
+                width={320}
+                height={320}
+                decoding="async"
+              />
             </div>
           </div>
         </div>
