@@ -182,7 +182,7 @@ If the repository is renamed, update `base` in [`vite.config.ts`](vite.config.ts
 
 ## Author
 
-**Georgi Stefanov** (student ID 170297), Computer Technologies, 4th year  
+**Georgi Stefanov**, Computer Technologies, 4th year  
 University of Telecommunications and Posts (UTP), Sofia  
 **Supervisor:** Assoc. Prof. Pavlinka Radoyska, PhD
 
